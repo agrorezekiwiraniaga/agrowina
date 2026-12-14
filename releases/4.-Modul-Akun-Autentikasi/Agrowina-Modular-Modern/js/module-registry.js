@@ -1,0 +1,11 @@
+// Peta modul frontend dan status migrasinya.
+export const MODULE_REGISTRY = Object.freeze([
+  { id: "utils", file: "./utils.js", status: "es-module" },
+  { id: "navigation", file: "./navigation.js", status: "es-module-service" },
+  { id: "modal", file: "./modal.js", status: "es-module-service" },
+  { id: "auth", file: "./auth.js", status: "es-module-service-adapter" },
+  { id: "account", file: "./account.js", status: "es-module-service-adapter" },
+  { id: "core", file: "./legacy/core.js", status: "compatibility-layer" },
+  { id: "checkout-direct", file: "./legacy/checkout-direct.js", status: "compatibility-layer" },
+  { id: "market-checkout", file: "./legacy/market-checkout.js", status: "compatibility-layer" }
+]);

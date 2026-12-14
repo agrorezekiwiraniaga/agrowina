@@ -1,0 +1,33 @@
+// Entry point ES Module Agrowina.
+// Script kompatibilitas dimuat berurutan oleh index.html agar inline handler lama tetap berfungsi.
+import { APP_META } from "./config.js";
+import { MODULE_REGISTRY } from "./module-registry.js";
+import { escapeHTML, jsArg, rupiah } from "./utils.js";
+import { installNavigationService } from "./navigation.js";
+import { installModalService } from "./modal.js";
+
+// Jembatan kompatibilitas untuk helper yang sudah dimigrasikan.
+Object.assign(window, { escapeHTML, jsArg, rupiah });
+
+// Pasang service setelah semua script klasik selesai dimuat.
+const navigation = installNavigationService(window);
+const modal = installModalService(window);
+
+const requiredGlobals = ["go", "render", "showModal", "closeModal", "toast", "escapeHTML", "jsArg", "rupiah"];
+const missingGlobals = requiredGlobals.filter((name) => typeof window[name] !== "function");
+
+window.AgrowinaRuntime = Object.freeze({
+  ...APP_META,
+  modules: MODULE_REGISTRY,
+  compatibilityReady: missingGlobals.length === 0,
+  services: Object.freeze({ navigation: navigation.installed, modal: modal.installed }),
+  missingGlobals
+});
+
+if (missingGlobals.length || !navigation.installed || !modal.installed) {
+  console.warn("[Agrowina] Ada API/service yang belum tersedia:", {
+    missingGlobals,
+    navigation: navigation.reason,
+    modal: modal.reason
+  });
+}

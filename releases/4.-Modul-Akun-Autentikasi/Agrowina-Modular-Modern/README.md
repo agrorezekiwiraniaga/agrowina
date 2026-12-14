@@ -1,0 +1,72 @@
+# Agrowina — Modular Modern (Tahap 2)
+
+## Yang sudah dipisahkan
+- `index.html`: struktur halaman dan markup asli.
+- `css/application.css`: CSS utama dari style block pertama.
+- `css/navigation-overrides.css`: CSS override navigasi dari style block kedua.
+- `js/legacy/core.js`: JavaScript utama asli.
+- `js/legacy/checkout-direct.js`: logika checkout/direct payment asli.
+- `js/legacy/market-checkout.js`: logika Pasar C2C dan Agrowina Market B2C asli.
+- `js/utils.js`: utilitas murni (`escapeHTML`, `jsArg`, `rupiah`) yang sudah menjadi ES Module.
+- `js/config.js`, `js/module-registry.js`, `js/app.js`: fondasi dan bootstrap ES Modules.
+
+## Keputusan kompatibilitas
+Fitur lama masih memakai global function, shared state, dan inline `onclick`.
+Karena itu tiga file runtime lama masih dimuat sebagai classic scripts dan urutannya
+sengaja dipertahankan. Entry point ES Module berjalan setelahnya. Ini mencegah
+pemindahan fungsi secara agresif yang berisiko merusak fitur.
+
+## Cara menjalankan
+Jalankan dari folder ini melalui server HTTP lokal (jangan buka `index.html`
+langsung dengan `file://`, karena browser membatasi ES Modules pada file lokal).
+
+Contoh:
+```bash
+python -m http.server 8000
+```
+Lalu buka `http://localhost:8000`.
+
+## Status migrasi
+Utilitas murni sudah dipindahkan ke ES Module dan diekspos kembali melalui jembatan global agar kode klasik serta inline handler tetap kompatibel. Fungsi yang bergantung pada DOM/state masih berada di compatibility layer.
+
+## Tahap berikutnya
+Migrasikan satu domain fitur setiap kali ke ES Modules (`export`/`import`), berikutnya navigasi dan modal, lalu akun, kebun, chat, dan modul transaksi.
+Setelah setiap pemindahan, uji semua alur terkait sebelum menghapus compatibility layer.
+
+## Catatan
+- Markup, data URL gambar, CSS, dan isi JavaScript sumber dipertahankan.
+- Tidak ada framework atau dependensi eksternal baru.
+- Prototype tetap frontend-only seperti sumber aslinya.
+
+## Tahap 3 — Navigation & Modal services
+
+Migrasi berikutnya menambahkan dua ES Module:
+
+- `js/navigation.js`: membungkus API `go()` yang sudah ada, mempertahankan navigasi lama, dan menerbitkan event `agrowina:navigate`.
+- `js/modal.js`: membungkus API `showModal()` / `closeModal()` yang sudah ada, mempertahankan rendering lama, dan menerbitkan event lifecycle modal.
+
+Kedua service dipasang dari `js/app.js` setelah seluruh script klasik dimuat. Ini menjaga state halaman, inline handler, serta kompatibilitas script checkout yang masih menggunakan API global. Pemasangan bersifat idempoten.
+
+### Pemeriksaan Tahap 3
+
+- `node --check` untuk seluruh file JavaScript: lulus.
+- Uji service dengan mock EventTarget: lulus (pemanggilan diteruskan, return value dipertahankan, event lifecycle terbit, pemasangan ulang aman).
+- Urutan script legacy pada `index.html`: tetap dipertahankan.
+- Uji interaksi browser nyata: belum dilakukan; jalankan aplikasi melalui server lokal/hosting sebelum menganggap seluruh alur UI terverifikasi.
+
+## Tahap 4 — Auth & Account service adapters
+
+Ditambahkan dua ES Module:
+
+- `js/auth.js`: adapter lifecycle untuk `showView`, `replaySplashThenHome`, `enterApplication`, `googleLogin`, `confirmLogout`, dan `leaveApplication`.
+- `js/account.js`: adapter lifecycle untuk profil pribadi, profil bisnis, pengaturan, profil publik bisnis, dan pengelolaan kebun.
+
+Keduanya meneruskan pemanggilan ke fungsi legacy asli dan menerbitkan event `agrowina:auth-*` / `agrowina:account-*`. Validasi form, timer OTP, state akun, renderer, dan aksi tombol masih dikelola oleh kode legacy. Jadi ini pemisahan service/observability, belum pemindahan penuh logika autentikasi atau akun ke modul murni.
+
+### Pemeriksaan Tahap 4
+
+- `node --check` untuk seluruh file JavaScript: lulus.
+- Uji adapter dengan mock `EventTarget`: 6 hook auth dan 7 hook akun terpasang.
+- Return value dan argumen fungsi asli tetap diteruskan.
+- Event lifecycle terbit dan pemasangan berulang aman.
+- Uji browser nyata untuk alur daftar, login, lupa kata sandi, edit profil, dan logout: belum dilakukan.
