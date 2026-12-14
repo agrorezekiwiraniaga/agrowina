@@ -33,7 +33,7 @@ const target = {
 const service = installDashboardService(target);
 assert.equal(service.installed, true);
 assert.equal(target.home(host), 'legacy-return');
-assert.match(host.html, /dashboard-insights/);
+assert.equal(host.html, '<main>home</main>');
 assert.equal(events[0].type, 'agrowina:dashboard-render');
 assert.equal(events[0].detail.orders, 3);
 assert.equal(installDashboardService(target), service);

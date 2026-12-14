@@ -19,7 +19,7 @@ let products=[...seedProducts], offers=[{id:21,name:'Kentang Granola',qty:'2 ton
 let requests=[{id:31,name:'Tomat Grade A',qty:'5 ton',price:'Rp 8.000–9.000/kg',location:'Bandung Kota',buyer:'CV Dapur Nusantara',need:'Minggu ini',emoji:'🍅'},{id:32,name:'Cabai Merah Keriting',qty:'1 ton',price:'Harga terbuka',location:'Cimahi, Jawa Barat',buyer:'Mitra Distribusi Jabar',need:'20 Desember',emoji:'🌶️'}];
 let orders=[{no:'AGR-00021',name:'Kentang Granola',qty:'500 kg',total:'Rp 5.750.000',status:'Menunggu Konfirmasi',role:'Pembelian'},{no:'AGR-00018',name:'Tomat Segar',qty:'100 kg',total:'Rp 850.000',status:'Diproses',role:'Penjualan'}];
 let conversations=[{id:1,name:'Mitra Tani Sejahtera',topic:'Kentang Granola',last:'Apakah bisa dikirim hari Jumat?',time:'10.42',messages:[['them','Selamat pagi, apakah masih mencari kentang?'],['mine','Iya, saya tertarik dengan penawaran 2 ton.'],['them','Apakah bisa dikirim hari Jumat?']]}];
-let page='beranda',marketTab='produk',activityTab='pesanan',filter='Semua',searchTerm='';
+let page='beranda',marketTab='penawaran',activityTab='pesanan',filter='Semua',searchTerm='';
 let businessProfiles=[{name:'Agro Mitra Sejahtera',type:'Perdagangan hasil pertanian',location:'Bandung, Jawa Barat',status:'Belum diverifikasi',description:'Mitra perdagangan hasil pertanian.'}];
 let personalProfile={name:'Pengguna Agrowina',email:'pengguna@email.com',phone:'Belum ditambahkan',location:'Belum diatur'};
 
@@ -29,7 +29,7 @@ function go(p){page=p;document.querySelectorAll('.nav').forEach(n=>n.classList.t
 function render(){const m=document.getElementById('main');if(page==='beranda')home(m);if(page==='pasar')market(m);if(page==='market')myMarket(m);if(page==='aktivitas')activity(m);if(page==='pesan')messages(m);if(page==='akun')account(m)}
 function productCard(p){return `<article class="product" onclick="detailProduct(${Number(p.id)||0})"><div class="prod-img"><span class="tag">${escapeHTML(p.category)}</span>${escapeHTML(p.emoji)}</div><div class="prod-info"><h3>${escapeHTML(p.name)}</h3><div class="price">${rupiah(p.price)}<small style="font-weight:500;color:#718078">/${escapeHTML(p.unit)}</small></div><div class="meta">⌖ ${escapeHTML(p.location)}<br>Stok: ${escapeHTML(p.stock)}</div></div></article>`}
 
-function market(m){let data=marketTab==='produk'?products:marketTab==='penawaran'?offers:requests;let q=searchTerm.toLowerCase();if(q)data=data.filter(x=>(x.name+' '+(x.location||'')+' '+(x.seller||x.buyer||'')).toLowerCase().includes(q));if(marketTab==='produk'&&filter!=='Semua')data=data.filter(x=>x.category===filter);m.innerHTML=`<div class="page-title"><h1>Pasar</h1><button class="primary" onclick="openCreate('${marketTab}')">＋ Publikasikan</button></div><div class="tabs">${[['produk','Produk'],['penawaran','Penawaran'],['permintaan','Permintaan']].map(([k,v])=>`<button class="${marketTab===k?'active':''}" onclick="marketTab='${k}';searchTerm='';render()">${v}</button>`).join('')}</div><div class="search" style="border:1px solid var(--line);margin-bottom:13px"><input id="marketSearch" placeholder="Cari ${marketTab}..." value="${escapeHTML(searchTerm)}" onkeydown="if(event.key==='Enter'){searchTerm=this.value;render()}"><button onclick="searchTerm=document.getElementById('marketSearch').value;render()">Cari</button></div>${marketTab==='produk'?`<div class="chips" style="margin-bottom:13px">${['Semua','Sayuran','Buah','Pangan','Perkebunan','Peternakan','Perikanan'].map(c=>`<button class="chip ${filter===c?'active':''}" onclick="filter='${c}';render()">${c}</button>`).join('')}</div><div class="grid">${data.map(productCard).join('')||empty('Produk belum ditemukan','Coba kata kunci lain.')}</div>`:data.map(marketTab==='penawaran'?offerCard:requestCard).join('')||empty('Belum ada publikasi','Jadilah yang pertama mempublikasikan kebutuhan atau pasokan.')}`}
+function market(m){if(marketTab==='produk')marketTab='penawaran';let data=marketTab==='produk'?products:marketTab==='penawaran'?offers:requests;let q=searchTerm.toLowerCase();if(q)data=data.filter(x=>(x.name+' '+(x.location||'')+' '+(x.seller||x.buyer||'')).toLowerCase().includes(q));if(marketTab==='produk'&&filter!=='Semua')data=data.filter(x=>x.category===filter);m.innerHTML=`<div class="page-title"><h1>Pasar</h1><button class="primary" onclick="openCreate('${marketTab}')">＋ Publikasikan</button></div><div class="tabs">${[['penawaran','Penawaran'],['permintaan','Permintaan']].map(([k,v])=>`<button class="${marketTab===k?'active':''}" onclick="marketTab='${k}';searchTerm='';render()">${v}</button>`).join('')}</div><div class="search" style="border:1px solid var(--line);margin-bottom:13px"><input id="marketSearch" placeholder="Cari ${marketTab}..." value="${escapeHTML(searchTerm)}" onkeydown="if(event.key==='Enter'){searchTerm=this.value;render()}"><button onclick="searchTerm=document.getElementById('marketSearch').value;render()">Cari</button></div>${marketTab==='produk'?`<div class="chips" style="margin-bottom:13px">${['Semua','Sayuran','Buah','Pangan','Perkebunan','Peternakan','Perikanan'].map(c=>`<button class="chip ${filter===c?'active':''}" onclick="filter='${c}';render()">${c}</button>`).join('')}</div><div class="grid">${data.map(productCard).join('')||empty('Produk belum ditemukan','Coba kata kunci lain.')}</div>`:data.map(marketTab==='penawaran'?offerCard:requestCard).join('')||empty('Belum ada publikasi','Jadilah yang pertama mempublikasikan kebutuhan atau pasokan.')}`}
 function offerCard(o){return `<div class="listcard"><div class="row"><div class="avatar">${escapeHTML(o.emoji||'📦')}</div><div class="grow"><h3>${escapeHTML(o.name)}</h3><p>${escapeHTML(o.seller)} · ${escapeHTML(o.location)}</p></div><span class="badge">Pasokan</span></div><div class="cardfoot"><span><b>${escapeHTML(o.qty)}</b><br><small style="color:var(--muted)">${escapeHTML(o.grade||'Kualitas sesuai kesepakatan')}</small></span><span style="text-align:right"><b style="color:var(--green)">${escapeHTML(o.price)}</b><br><button class="link" onclick="startChat(${jsArg(o.seller)},${jsArg(o.name)})">Hubungi pemasok →</button></span></div></div>`}
 function requestCard(r){return `<div class="listcard"><div class="row"><div class="avatar">${escapeHTML(r.emoji||'🧾')}</div><div class="grow"><h3>${escapeHTML(r.name)}</h3><p>${escapeHTML(r.buyer)} · Tujuan ${escapeHTML(r.location)}</p></div><span class="badge gold">Dibutuhkan</span></div><div class="cardfoot"><span><b>${escapeHTML(r.qty)}</b><br><small style="color:var(--muted)">Kebutuhan: ${escapeHTML(r.need)}</small></span><span style="text-align:right"><b style="color:var(--green)">${escapeHTML(r.price)}</b><br><button class="link" onclick="startChat(${jsArg(r.buyer)},${jsArg(r.name)})">Ajukan penawaran →</button></span></div></div>`}
 function empty(t,d){return `<div class="empty"><div>🌿</div><h3>${t}</h3><p>${d}</p></div>`}
@@ -45,11 +45,175 @@ function openSettings(){showModal('Pengaturan',`<div class="settings-row"><span>
 function detailProduct(id){let p=products.find(x=>x.id===id);if(!p)return;showModal(p.name,`<div class="detailhero">${escapeHTML(p.emoji)}</div><div class="badge">${escapeHTML(p.category)}</div><div class="detailprice">${rupiah(p.price)} / ${escapeHTML(p.unit)}</div><p style="color:var(--muted);font-size:13px">${escapeHTML(p.desc)}</p><div class="detailgrid"><div><small>Ketersediaan</small><b>${escapeHTML(p.stock)}</b></div><div><small>Kualitas</small><b>${escapeHTML(p.grade)}</b></div><div><small>Lokasi</small><b>${escapeHTML(p.location)}</b></div><div><small>Penjual</small><b>${escapeHTML(p.seller)}</b></div></div><div class="form-actions"><button class="secondary" onclick="startChat(${jsArg(p.seller)},${jsArg(p.name)})">Hubungi penjual</button><button class="primary" onclick="createOrder(${Number(p.id)||0})">Ajukan pembelian</button></div>`)}
 function createOrder(id){let p=products.find(x=>x.id===id);if(!p)return;orders.unshift({no:'AGR-'+String(orders.length+22).padStart(5,'0'),name:p.name,qty:'Jumlah sesuai kesepakatan',total:'Menunggu kesepakatan',status:'Menunggu Konfirmasi',role:'Pembelian',channel:'Pasar',paymentStatus:'Belum ada pembayaran'});closeModal();go('aktivitas');toast('Permintaan pembelian simulasi dibuat')}
 function orderDetail(no){let o=orders.find(x=>x.no===no);if(!o)return;let market=o.channel==='Agrowina Market';let pay=o.paymentStatus||'Belum ada pembayaran';let paymentAction='';if(market&&o.status==='Menunggu Pembayaran')paymentAction=`<button class="primary" style="width:100%;margin:10px 0" onclick="openPayment(${jsArg(o.no)})">Lanjutkan pembayaran</button>`;else if(!market&&o.status==='Menunggu Pembayaran')paymentAction=`<button class="primary" style="width:100%;margin:10px 0" onclick="openDirectPayment(${jsArg(o.no)})">Lihat instruksi pembayaran ke penjual</button>`;showModal('Detail pesanan',`<div class="listcard"><b>${escapeHTML(o.no)}</b><p>${escapeHTML(o.name)}</p><p>${escapeHTML(o.qty)}</p><h3>${escapeHTML(o.total)}</h3><span class="badge gold">${escapeHTML(o.status)}</span></div><div class="notice"><b>Status pembayaran:</b> ${escapeHTML(pay)}<br>${market?'Pembayaran simulasi diproses melalui checkout Agrowina Market.':'Pembayaran Pasar dilakukan langsung kepada penjual. Agrowina hanya mencatat status transaksi dan tidak menerima atau menahan dana.'}</div>${paymentAction}<div class="field"><label>Perbarui status pesanan (simulasi)</label><select id="orderStatus">${['Menunggu Konfirmasi','Menunggu Kesepakatan','Menunggu Pembayaran','Menunggu Konfirmasi Pembayaran','Pembayaran Berhasil','Diproses','Dalam Pengiriman','Selesai','Dibatalkan'].map(x=>`<option ${o.status===x?'selected':''}>${x}</option>`).join('')}</select></div><button class="primary" style="width:100%" onclick="o.status=document.getElementById('orderStatus').value;closeModal();render();toast('Status pesanan diperbarui')">Simpan status</button>`)}
-function openCreate(type){let title=type==='produk'?'Jual Produk':type==='penawaran'?'Buat Penawaran Pasokan':'Buat Permintaan Pembelian';let extra=type==='produk'?`<div class="field"><label>Harga per satuan (Rp)</label><input id="fprice" type="number" placeholder="Contoh: 8500"></div><div class="field"><label>Stok/ketersediaan</label><input id="fstock" placeholder="Contoh: 500 kg"></div>`:`<div class="field"><label>Jumlah dan satuan</label><input id="fqty" placeholder="Contoh: 2 ton"></div><div class="field"><label>Harga indikatif / kisaran harga</label><input id="fprice" placeholder="Boleh dikosongkan"></div><div class="field"><label>${type==='penawaran'?'Tanggal ketersediaan':'Batas waktu kebutuhan'}</label><input id="fdate" type="date"></div>`;showModal(title,`<div class="field"><label>Nama komoditas / produk</label><input id="fname" placeholder="Contoh: Tomat Segar"></div><div class="field"><label>Kategori</label><select id="fcat"><option>Sayuran</option><option>Buah</option><option>Pangan</option><option>Perkebunan</option><option>Peternakan</option><option>Perikanan</option><option>Benih</option><option>Produk Olahan</option></select></div>${extra}<div class="field"><label>Lokasi ${type==='permintaan'?'tujuan':'produk/pasokan'}</label><input id="floc" placeholder="Contoh: Lembang, Bandung Barat"></div><div class="field"><label>Kualitas / grade</label><input id="fgrade" placeholder="Contoh: Grade A"></div><div class="field"><label>Deskripsi dan ketentuan</label><textarea id="fdesc" placeholder="Jelaskan detail produk atau kebutuhan..."></textarea></div><div class="notice">Publikasi akan ditambahkan ke data prototype lokal. Validasi admin dan unggah foto belum diaktifkan.</div><div class="form-actions"><button class="secondary" onclick="closeModal()">Batal</button><button class="primary" onclick="saveListing('${type}')">Terbitkan</button></div>`)}
-function saveListing(type){let name=document.getElementById('fname').value.trim();if(!name){toast('Nama komoditas wajib diisi');return}let loc=document.getElementById('floc').value||'Lokasi belum ditentukan',price=document.getElementById('fprice')?.value||'Harga negosiasi',qty=document.getElementById('fqty')?.value||'',emoji='🌱';let id=Date.now();if(type==='produk'){products.unshift({id,name,emoji,category:document.getElementById('fcat').value,price:Number(price)||0,unit:'kg',stock:document.getElementById('fstock').value||'Tersedia',grade:document.getElementById('fgrade').value||'Belum ditentukan',location:loc,seller:'Pengguna Agrowina',desc:document.getElementById('fdesc').value||'Produk baru dipublikasikan.'})}else if(type==='penawaran'){offers.unshift({id,name,qty,price:price.startsWith('Rp')?price:'Rp '+price,location:loc,seller:'Pengguna Agrowina',grade:document.getElementById('fgrade').value,emoji})}else{requests.unshift({id,name,qty,price:price||'Harga terbuka',location:loc,buyer:'Pengguna Agrowina',need:document.getElementById('fdate').value||'Sesuai kesepakatan',emoji})}closeModal();go('pasar');marketTab=type;render();toast('Publikasi berhasil ditambahkan')}
 
+function agSetMarketType(type){
+  window.agMarketType=type;
+  document.querySelectorAll('.ag-type-toggle button').forEach(function(b){
+    b.classList.toggle('active',b.dataset.type===type);
+  });
+  var label=document.getElementById('agLocationLabel');
+  if(label)label.textContent=type==='penawaran'?'Lokasi asal produk/pasokan':'Lokasi tujuan permintaan';
+}
+function agRenderMarketPhotos(){
+  var box=document.getElementById('agPhotoGrid');
+  if(!box)return;
+  box.innerHTML=(window.agMarketPhotos||[]).map(function(src,i){
+    return "<div class='ag-photo-item'><img src='"+src+"' alt='Foto produk'><button type='button' onclick='agRemoveMarketPhoto("+i+")'>×</button></div>";
+  }).join('');
+  var count=document.getElementById('agPhotoCount');
+  if(count)count.textContent=(window.agMarketPhotos||[]).length+'/3 foto';
+}
+function agHandleMarketPhotos(input){
+  var files=Array.from(input.files||[]);
+  var current=window.agMarketPhotos||[];
+  if(current.length+files.length>3)toast('Maksimal 3 foto.');
+  files.slice(0,Math.max(0,3-current.length)).forEach(function(file){
+    if(!file.type.startsWith('image/')){toast('File harus berupa gambar.');return;}
+    if(file.size>5*1024*1024){toast('Ukuran setiap foto maksimal 5 MB.');return;}
+    var reader=new FileReader();
+    reader.onload=function(){
+      window.agMarketPhotos.push(reader.result);
+      agRenderMarketPhotos();
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value='';
+}
+function agRemoveMarketPhoto(index){
+  window.agMarketPhotos.splice(index,1);
+  agRenderMarketPhotos();
+}
+function agToggleMarketCategory(){
+  var picker=document.getElementById('agCategoryPicker');
+  if(picker)picker.hidden=!picker.hidden;
+}
+function agChooseMarketCategory(name,icon){
+  window.agMarketCategory=name;
+  var label=document.getElementById('agCategoryLabel');
+  if(label)label.innerHTML='<span>'+icon+' '+name+'</span><b>⌄</b>';
+  document.querySelectorAll('.ag-category-option').forEach(function(b){
+    b.classList.toggle('active',b.dataset.category===name);
+  });
+  var picker=document.getElementById('agCategoryPicker');
+  if(picker)picker.hidden=true;
+}
+function agUpdateMapLink(){
+  var address=document.getElementById('floc');
+  var link=document.getElementById('agMapLink');
+  if(address&&link){
+    link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(address.value);
+  }
+}
+function agOpenMarketCreate(type){
+  window.agMarketType=type==='permintaan'?'permintaan':'penawaran';
+  window.agMarketPhotos=[];
+  window.agMarketCategory='Sayuran';
 
+  var cats=[['🥬','Sayuran'],['🍎','Buah'],['🌾','Pangan'],['🌴','Perkebunan'],['🐄','Peternakan'],['🐟','Perikanan'],['🌱','Benih'],['🥫','Produk Olahan']];
 
+  var categoryHtml=cats.map(function(c){
+    return "<button type='button' class='ag-category-option "+(c[1]==='Sayuran'?'active':'')+"' data-category='"+c[1]+"' onclick='agChooseMarketCategory(\""+c[1]+"\",\""+c[0]+"\")'><span>"+c[0]+"</span>"+c[1]+"</button>";
+  }).join('');
+
+  var html=[
+    "<div class='ag-market-form'>",
+    "<div class='ag-type-toggle'>",
+    "<button type='button' data-type='penawaran' onclick='agSetMarketType(\"penawaran\")'>📦 Penawaran</button>",
+    "<button type='button' data-type='permintaan' onclick='agSetMarketType(\"permintaan\")'>🧾 Permintaan</button>",
+    "</div>",
+    "<div class='ag-photo-box'>",
+    "<div class='ag-photo-head'><b>Foto Komoditas / Produk</b><small id='agPhotoCount'>0/3 foto</small></div>",
+    "<div class='ag-form-note'>Maksimal 3 foto, ukuran maksimal 5 MB per foto.</div>",
+    "<label class='ag-photo-add'>＋ Tambahkan Foto<input type='file' accept='image/*' multiple onchange='agHandleMarketPhotos(this)' hidden></label>",
+    "<div class='ag-photo-grid' id='agPhotoGrid'></div>",
+    "</div>",
+    "<div class='field'><label>Nama Komoditas / Produk</label><input id='fname' maxlength='100' placeholder='Contoh: Tomat Segar'></div>",
+    "<div class='field'><label>Kategori</label>",
+    "<button type='button' class='ag-category-trigger' id='agCategoryLabel' onclick='agToggleMarketCategory()'><span>🥬 Sayuran</span><b>⌄</b></button>",
+    "<div class='ag-category-grid' id='agCategoryPicker' hidden>"+categoryHtml+"</div></div>",
+    "<div class='field'><label>Harga per satuan (Rp)</label><input id='fprice' type='number' min='0' placeholder='Contoh: 8500'></div>",
+    "<div class='field'><label>Stok / Jumlah Ketersediaan</label><input id='fqty' maxlength='60' placeholder='Contoh: 500 kg'></div>",
+    "<div class='field'><label id='agLocationLabel'>Lokasi</label><input id='floc' maxlength='250' placeholder='Alamat lengkap, kecamatan, kota/kabupaten' oninput='agUpdateMapLink()'>",
+    "<div class='ag-location-help'><small>Masukkan alamat lengkap lokasi produk atau tujuan.</small><a id='agMapLink' href='https://www.google.com/maps' target='_blank' rel='noopener noreferrer'>Buka Google Maps ↗</a></div></div>",
+    "<div class='field'><label>Deskripsi / Ketentuan (opsional)</label><textarea id='fdesc' maxlength='1000' placeholder='Informasi tambahan...'></textarea></div>",
+    "<div class='ag-form-note'>Data dan foto bersifat sementara selama aplikasi berjalan. Belum diunggah ke server.</div>",
+    "<div class='form-actions'><button class='secondary' onclick='closeModal()'>Batal</button><button class='primary' onclick='saveListing(window.agMarketType)'>Terbitkan</button></div>",
+    "</div>"
+  ].join('');
+
+  showModal('Publikasikan ke Pasar',html);
+  agSetMarketType(window.agMarketType);
+}
+
+function openCreate(type){
+  if(type!=='produk'){agOpenMarketCreate(type);return;}let title=type==='produk'?'Jual Produk':type==='penawaran'?'Buat Penawaran Pasokan':'Buat Permintaan Pembelian';let extra=type==='produk'?`<div class="field"><label>Harga per satuan (Rp)</label><input id="fprice" type="number" placeholder="Contoh: 8500"></div><div class="field"><label>Stok/ketersediaan</label><input id="fstock" placeholder="Contoh: 500 kg"></div>`:`<div class="field"><label>Jumlah dan satuan</label><input id="fqty" placeholder="Contoh: 2 ton"></div><div class="field"><label>Harga indikatif / kisaran harga</label><input id="fprice" placeholder="Boleh dikosongkan"></div><div class="field"><label>${type==='penawaran'?'Tanggal ketersediaan':'Batas waktu kebutuhan'}</label><input id="fdate" type="date"></div>`;showModal(title,`<div class="field"><label>Nama komoditas / produk</label><input id="fname" placeholder="Contoh: Tomat Segar"></div><div class="field"><label>Kategori</label><select id="fcat"><option>Sayuran</option><option>Buah</option><option>Pangan</option><option>Perkebunan</option><option>Peternakan</option><option>Perikanan</option><option>Benih</option><option>Produk Olahan</option></select></div>${extra}<div class="field"><label>Lokasi ${type==='permintaan'?'tujuan':'produk/pasokan'}</label><input id="floc" placeholder="Contoh: Lembang, Bandung Barat"></div><div class="field"><label>Kualitas / grade</label><input id="fgrade" placeholder="Contoh: Grade A"></div><div class="field"><label>Deskripsi dan ketentuan</label><textarea id="fdesc" placeholder="Jelaskan detail produk atau kebutuhan..."></textarea></div><div class="notice">Publikasi akan ditambahkan ke data prototype lokal. Validasi admin dan unggah foto belum diaktifkan.</div><div class="form-actions"><button class="secondary" onclick="closeModal()">Batal</button><button class="primary" onclick="saveListing('${type}')">Terbitkan</button></div>`)}
+function saveListing(type){
+  let name=document.getElementById('fname')?.value.trim()||'';
+  if(!name){toast('Nama komoditas wajib diisi');return}
+
+  if(type==='produk'){
+    let loc=document.getElementById('floc').value||'Lokasi belum ditentukan';
+    let price=document.getElementById('fprice')?.value||'Harga negosiasi';
+    products.unshift({
+      id:Date.now(),
+      name,
+      emoji:'🌱',
+      category:document.getElementById('fcat').value,
+      price:Number(price)||0,
+      unit:'kg',
+      stock:document.getElementById('fstock').value||'Tersedia',
+      grade:document.getElementById('fgrade').value||'Belum ditentukan',
+      location:loc,
+      seller:'Pengguna Agrowina',
+      desc:document.getElementById('fdesc').value||'Produk baru dipublikasikan.'
+    });
+  }else if(type==='penawaran'||type==='permintaan'){
+    let qty=document.getElementById('fqty')?.value.trim()||'';
+    let loc=document.getElementById('floc')?.value.trim()||'';
+    let rawPrice=document.getElementById('fprice')?.value.trim()||'';
+    let category=window.agMarketCategory||'Sayuran';
+    let photos=(window.agMarketPhotos||[]).slice(0,3);
+    let desc=document.getElementById('fdesc')?.value.trim()||'';
+    let price=rawPrice?'Rp '+Number(rawPrice).toLocaleString('id-ID'):(type==='penawaran'?'Harga negosiasi':'Harga terbuka');
+
+    if(!qty){toast('Jumlah dan satuan wajib diisi');return}
+    if(!loc){toast('Alamat lokasi wajib diisi');return}
+
+    let common={
+      id:Date.now(),
+      name,
+      qty,
+      price,
+      location:loc,
+      category,
+      emoji:'🌱',
+      photos,
+      desc
+    };
+
+    if(type==='penawaran'){
+      offers.unshift({
+        ...common,
+        seller:'Pengguna Agrowina'
+      });
+    }else{
+      requests.unshift({
+        ...common,
+        buyer:'Pengguna Agrowina',
+        need:'Sesuai kesepakatan'
+      });
+    }
+  }else{
+    toast('Jenis publikasi tidak dikenali');
+    return;
+  }
+
+  closeModal();
+  go('pasar');
+  marketTab=type;
+  render();
+  toast('Publikasi berhasil ditambahkan');
+}
 function openProposal(id){let c=conversations.find(x=>x.id===id);if(!c)return;showModal('Proposal negosiasi',`<p style="font-size:12px;color:var(--muted)">Untuk ${escapeHTML(c.name)} · ${escapeHTML(c.topic)}</p><div class="field"><label>Komoditas</label><input id="pn" value="${escapeHTML(c.topic)}"></div><div class="field"><label>Jumlah</label><input id="pq" placeholder="Contoh: 500 kg"></div><div class="field"><label>Harga satuan (Rp)</label><input id="pp" type="number" placeholder="Contoh: 8500"></div><div class="field"><label>Kualitas / grade</label><input id="pg" placeholder="Contoh: Grade A"></div><div class="field"><label>Ketentuan pengiriman</label><input id="pd" placeholder="Contoh: Diantar ke Bandung"></div><div class="field"><label>Masa berlaku proposal</label><input id="pv" type="date"></div><button class="primary" style="width:100%" onclick="submitProposal(${Number(id)||0})">Kirim proposal</button>`)}
 function submitProposal(id){let c=conversations.find(x=>x.id===id),q=document.getElementById('pq').value,p=document.getElementById('pp').value;if(!q||!p){toast('Jumlah dan harga wajib diisi');return}let total=Number(p)*parseFloat(q.replace(/[^\d.]/g,''));c.messages.push(['mine',`📄 PROPOSAL v1 — ${document.getElementById('pn').value}\nJumlah: ${q}\nHarga: ${rupiah(p)} / satuan\nTotal indikatif: ${rupiah(total)}\nKualitas: ${document.getElementById('pg').value||'-'}\nPengiriman: ${document.getElementById('pd').value||'-'}\nStatus: Menunggu Respons`]);c.last='Proposal negosiasi dikirim';closeModal();openChat(id);toast('Proposal simulasi dikirim')}
 
@@ -61,7 +225,7 @@ function openDirectPayment(no){var o=orders.find(function(x){return x.no===no});
 function markDirectPayment(no){var o=orders.find(function(x){return x.no===no});if(!o)return;o.paymentMethod=document.getElementById('directPayNote').value||'Sesuai kesepakatan';o.paymentStatus='Menunggu konfirmasi penjual';o.status='Menunggu Konfirmasi Pembayaran';agPaymentLog.unshift({no:no,amount:0,method:o.paymentMethod,status:o.paymentStatus,at:new Date().toISOString()});closeModal();go('aktivitas');toast('Status menunggu konfirmasi penjual')}
 function showModal(title,body){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modalback').classList.add('show')}
 function closeModal(){document.getElementById('modalback').classList.remove('show')}
-function searchAll(){searchTerm=document.getElementById('globalSearch').value.trim();filter='Semua';marketTab='produk';go('pasar')}
+function searchAll(){searchTerm=document.getElementById('globalSearch').value.trim();filter='Semua';marketTab='penawaran';go('pasar')}
 document.getElementById('dateLine').textContent=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
 // render() dipindah ke akhir script (lihat bawah) — render awal di sini menabrak deklarasi `let awFarms` di bawahnya (TDZ) dan menggagalkan seluruh script.
 
@@ -103,14 +267,14 @@ function home(m){let followed=awFarms.filter(f=>awFollowed.includes(f.id));m.inn
  <div class="section-head home-module-heading"><div><h2>Aksi cepat</h2><p>Mulai aktivitas perdagangan tanpa langkah berlebih.</p></div></div>
  <div class="quick">
   <button onclick="openCreate('produk')"><span class="ico">🛍️</span><span>Jual Produk</span></button>
-  <button onclick="go('pasar');marketTab='produk';render()"><span class="ico">🔎</span><span>Cari Produk</span></button>
+  <button onclick="go('pasar');marketTab='penawaran';render()"><span class="ico">🔎</span><span>Jelajahi Pasar</span></button>
   <button onclick="openCreate('permintaan')"><span class="ico">🧾</span><span>Pasang Permintaan</span></button>
   <button onclick="openCreate('penawaran')"><span class="ico">📦</span><span>Pasang Penawaran</span></button>
  </div>
  <div class="home-editorial-banner"><div><span class="home-eyebrow">DARI HULU KE HILIR</span><strong>Terhubung dari kebun hingga pasar.</strong><p>Temukan petani, pantau perkembangan kebun, dan bangun peluang niaga.</p></div><div class="home-banner-symbol">🌿</div></div>
  <div class="section-head"><div><h2>Jelajah Kebun</h2><p>Ikuti perkembangan kebun dan hasil panen komunitas.</p></div><button class="link" onclick="go('akun')">Kelola kebun →</button></div>
  ${awFarms.length?awFarms.map(farmCard).join(''):'<div class="home-empty-state"><span>🌱</span><b>Belum ada kebun untuk ditampilkan</b><p>Tambahkan data kebun melalui halaman akun untuk mulai memantau perkembangannya.</p><button class="secondary" onclick="go(&quot;akun&quot;)">Buka profil & kebun</button></div>'}
- <div class="section-head"><div><h2>Produk terbaru</h2><p>Peluang produk yang tersedia di Agrowina Pasar.</p></div><button class="link" onclick="go('pasar');marketTab='produk';render()">Lihat semua →</button></div><div class="grid">${products.slice(0,4).map(productCard).join('')}</div>`}
+ <div class="section-head"><div><h2>Produk terbaru</h2><p>Peluang produk yang tersedia di Agrowina Pasar.</p></div><button class="link" onclick="go('pasar');marketTab='penawaran';render()">Lihat penawaran →</button></div><div class="grid">${products.slice(0,4).map(productCard).join('')}</div>`}
 function farmCard(f){let followed=awFollowed.includes(f.id);return `<article class="farm-card"><div class="farm-cover"><span class="farm-status">${escapeHTML(f.status)}</span>🌱🌿</div><div class="farm-body"><h3>${escapeHTML(f.name)}</h3><div class="farm-meta">${escapeHTML(f.owner)} · ${escapeHTML(f.district)}, ${escapeHTML(f.city)}</div><div class="farm-stats"><div class="farm-stat"><small>Komoditas</small><b>${escapeHTML(f.commodity)}</b></div><div class="farm-stat"><small>Jumlah tanaman</small><b>${Number(f.count).toLocaleString('id-ID')}</b></div><div class="farm-stat"><small>Usia tanaman</small><b>${escapeHTML(ageText(f.plantDate))}</b></div></div><div class="farm-meta">Ditanam ${new Date(f.plantDate+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</div><div class="farm-actions" style="margin-top:12px"><button class="secondary" onclick="farmDetail(${Number(f.id)||0})">Lihat kebun</button><button class="${followed?'secondary':'primary'}" onclick="toggleFollow(${Number(f.id)||0})">${followed?'✓ Dipantau':'＋ Pantau Kebun'}</button></div><button class="link" style="margin-top:9px;padding:5px 0" onclick="expressInterest(${Number(f.id)||0})">Minat Hasil Panen →</button></div></article>`}
 function farmDetail(id){let f=awFarms.find(x=>x.id===id);if(!f)return;let history=(f.updates||[]).map(u=>`<div class="progress-item"><small>${escapeHTML(new Date(u.date+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}))}</small><p>${escapeHTML(u.note)}</p>${u.photo?`<img class="chat-attachment" src="${escapeHTML(u.photo)}" alt="Foto perkembangan kebun">`:''}</div>`).join('');showModal(f.name,`<div class="farm-cover" style="border-radius:14px">🌿🌱</div><div class="farm-stats"><div class="farm-stat"><small>Komoditas</small><b>${escapeHTML(f.commodity)}</b></div><div class="farm-stat"><small>Jumlah tanaman</small><b>${Number(f.count).toLocaleString('id-ID')}</b></div><div class="farm-stat"><small>Usia tanaman</small><b>${escapeHTML(ageText(f.plantDate))}</b></div></div><div class="listcard"><b>Informasi kebun</b><p>Pemilik: ${escapeHTML(f.owner)}</p><p>Status budidaya: ${escapeHTML(f.status)}</p><p>Tanggal tanam: ${escapeHTML(f.plantDate)}</p><p>Lokasi: ${escapeHTML([f.province,f.city,f.district,f.village].join(', '))}</p><p>Alamat: ${escapeHTML(f.address)}</p><p>Patokan lokasi: ${escapeHTML(f.landmark)}</p></div><div class="listcard"><b>Catatan kebun</b><p>${escapeHTML(f.notes||'Belum ada catatan.')}</p></div><h3 style="font-size:14px">Riwayat perkembangan</h3>${history||empty('Belum ada pembaruan','Petani belum menambahkan perkembangan kebun.')}<div class="form-actions"><button class="secondary" onclick="toggleFollow(${Number(f.id)||0});farmDetail(${Number(f.id)||0})">${awFollowed.includes(f.id)?'Berhenti pantau':'Pantau Kebun'}</button><button class="primary" onclick="expressInterest(${Number(f.id)||0})">Minat Hasil Panen</button></div>`)}
 function toggleFollow(id){if(awFollowed.includes(id)){awFollowed=awFollowed.filter(x=>x!==id);toast('Kebun dihapus dari pantauan')}else{awFollowed.push(id);toast('Kebun berhasil dipantau')}render()}
@@ -135,7 +299,7 @@ function showView(v){document.querySelectorAll('.screen').forEach(s=>s.classList
 function authToast(m){const t=document.getElementById('auth-toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
 function togglePass(id,btn){const i=document.getElementById(id);const show=i.type==='password';i.type=show?'text':'password';btn.innerHTML=show?`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M6.61 6.61A13.5 13.5 0 0 0 1 12s4 8 11 8a10.94 10.94 0 0 0 5.39-1.39"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg>`;btn.setAttribute('aria-label',show?'Sembunyikan kata sandi':'Tampilkan kata sandi');}
 function showErr(id,msg){const e=document.getElementById(id);if(!msg){e.classList.remove('show');e.textContent='';}else{e.textContent=msg;e.classList.add('show');}}
-function replaySplashThenHome(){const s=document.getElementById('splash');s.classList.remove('hide');setTimeout(()=>s.classList.add('hide'),420);setTimeout(()=>enterApplication(),620);}
+function replaySplashThenHome(){const s=document.getElementById('splash');s.classList.remove('hide');setTimeout(()=>s.classList.add('hide'),240);setTimeout(()=>enterApplication(),300);}
 function enterApplication(){
   document.getElementById('auth-app').style.display='none';
   document.getElementById('application-shell').style.display='block';
@@ -143,7 +307,7 @@ function enterApplication(){
   if(typeof personalProfile!=='undefined'){personalProfile.name=name;personalProfile.email=document.getElementById('log-contact').value.trim() || document.getElementById('reg-contact').value.trim() || 'pengguna@agrowina.id';}
   go('beranda');
 }
-function googleLogin(){authToast('Login Google - simulasi, akan dihubungkan ke Google');setTimeout(replaySplashThenHome,1000);}
+function googleLogin(){replaySplashThenHome();}
 // initial splash
 setTimeout(()=>{document.getElementById('splash').classList.add('hide');showView('register');},520);
 document.getElementById('btn-register').onclick=()=>{
@@ -370,8 +534,5 @@ ${agCount()>0?`<button class="ag-float-cart" onclick="agCheckout()" aria-label="
     if(routes[page]){document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===page));$('top').style.display='none';routes[page](m);return}
     if(originalRender)originalRender();
   };
-  const originalHome=window.home;
-  if(typeof originalHome==='function'){
-    window.home=function(m){originalHome(m);const section=document.createElement('section');section.className='home-section';section.innerHTML=`<div class="home-section-head"><div><h2>Smart Farming & Intelligence</h2><p>Kelola operasional pertanian dalam satu tempat.</p></div><button class="link" onclick="go('pusat')">Lihat semua →</button></div><div class="module-grid">${tile('🗓️','Kalender Tani','Agenda budidaya.','calendar')}${tile('📈','Harga Komoditas','Pantau harga acuan.','prices')}${tile('🌦️','Cuaca & Alert','Pantau risiko kebun.','weather')}${tile('🤖','AI Agent','Asisten pertanian.','ai')}</div>`;m.appendChild(section)};
-  }
+
 })();

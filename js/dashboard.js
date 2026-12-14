@@ -70,9 +70,6 @@ export function installDashboardService(target = window) {
   target.home = function (...args) {
     const result = original.apply(this, args);
     const host = args[0];
-    if (host && typeof host.insertAdjacentHTML === "function") {
-      host.insertAdjacentHTML("beforeend", renderDashboardInsights(target.getDashboardSnapshot()));
-    }
     const metrics = calculateDashboardMetrics(target.getDashboardSnapshot());
     if (typeof target.dispatchEvent === "function" && typeof target.CustomEvent === "function") {
       target.dispatchEvent(new target.CustomEvent("agrowina:dashboard-render", { detail: metrics }));
